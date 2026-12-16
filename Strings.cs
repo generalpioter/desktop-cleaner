@@ -14,7 +14,6 @@ using System.Windows.Forms;
 
 namespace DesktopCleaner
 {
-    // ───────────────────────────── Languages ─────────────────────────────
     public static class L
     {
         public static readonly string[] Codes = { "en", "pl", "de", "fr", "es", "uk" };
@@ -169,7 +168,6 @@ namespace DesktopCleaner
             { "Shortcuts", new[] { "Shortcuts", "Skróty", "Verknüpfungen", "Raccourcis", "Accesos directos", "Ярлики" } },
             { "Folders", new[] { "Folders", "Foldery", "Ordner", "Dossiers", "Carpetas", "Папки" } },
             { "Other", new[] { "Other", "Inne", "Sonstiges", "Autres", "Otros", "Інше" } },
-            // ── added: more menu, theme, watching, automatic cleaning, export/import, reports ──
             { "more", new[] { "More ▾", "Więcej ▾", "Mehr ▾", "Plus ▾", "Más ▾", "Більше ▾" } },
             { "theme", new[] { "Theme:", "Motyw:", "Design:", "Thème :", "Tema:", "Тема:" } },
             { "themeAuto", new[] { "Like Windows", "Jak w Windows", "Wie Windows", "Comme Windows", "Como Windows", "Як у Windows" } },
@@ -244,7 +242,6 @@ namespace DesktopCleaner
             { "colTidied", new[] { "Tidied", "Uporządkowane", "Aufgeräumt", "Rangés", "Ordenados", "Упорядковано" } },
             { "colRecycled", new[] { "To Recycle Bin", "Do Kosza", "In den Papierkorb", "À la corbeille", "A la papelera", "У кошик" } },
             { "statsEmpty", new[] { "No cleaning yet.", "Jeszcze nic nie sprzątano.", "Noch nichts aufgeräumt.", "Aucun rangement pour l'instant.", "Todavía no se ha limpiado nada.", "Ще нічого не прибирали." } },
-            // ── added: folders, rules, largest files, empty folders ──
             { "changeMenu", new[] { "Change ▾", "Zmień ▾", "Ändern ▾", "Changer ▾", "Cambiar ▾", "Змінити ▾" } },
             { "folderDesktop", new[] { "Desktop", "Pulpit", "Desktop", "Bureau", "Escritorio", "Робочий стіл" } },
             { "folderDownloads", new[] { "Downloads", "Pobrane", "Downloads", "Téléchargements", "Descargas", "Завантаження" } },

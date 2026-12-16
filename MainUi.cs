@@ -1,4 +1,4 @@
-﻿// Desktop Cleaner — main window, theme (light/dark), tray, desktop watching, new-file popup.
+// Desktop Cleaner — main window, theme (light/dark), tray, desktop watching, new-file popup.
 
 using System;
 using System.Collections.Generic;
@@ -25,7 +25,6 @@ namespace DesktopCleaner
         public static extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
     }
 
-    // ───────────────────────────── Light / dark theme ─────────────────────────────
     static class Theme
     {
         public static bool Dark;
@@ -147,7 +146,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── UI helpers ─────────────────────────────
     static class UI
     {
         // "C:\Users\Anna\AppData\…\Projects\Pulpit": keeps the start and the end of a long path.
@@ -262,7 +260,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Main window ─────────────────────────────
     public class MainForm : Form
     {
         public static bool RestartRequested;
@@ -564,7 +561,6 @@ namespace DesktopCleaner
             Close();
         }
 
-        // ── list ──
         void Reload()
         {
             pathLabel.Text = Paths.FriendlyName(Settings.Folder) + "  —  " + Settings.Folder;
@@ -668,7 +664,6 @@ namespace DesktopCleaner
         void CheckAll(bool on) { SetChecks(i => on); }
         void SelectOldInstallers() { SetChecks(Cleaner.IsOldInstaller); }
 
-        // ── settings ──
         void ApplyName()
         {
             var name = nameBox.Text.Trim();
@@ -712,7 +707,6 @@ namespace DesktopCleaner
             finally { dialogOpen = false; watchPausedUntil = DateTime.Now.AddSeconds(4); pending.Clear(); }
         }
 
-        // ── actions ──
         void DoTidy()
         {
             var items = CheckedItems();
@@ -845,7 +839,6 @@ namespace DesktopCleaner
             try { Process.Start(new ProcessStartInfo(it.FullPath) { UseShellExecute = true }); } catch { }
         }
 
-        // ── tray ──
         public void ShowFromTray()
         {
             if (IsDisposed) return;
@@ -886,7 +879,6 @@ namespace DesktopCleaner
             if (Visible) Reload();
         }
 
-        // ── automatic cleaning ──
         void CheckAuto()
         {
             if (dialogOpen || IsDisposed || !Auto.IsDue(DateTime.Now)) return;
@@ -895,7 +887,6 @@ namespace DesktopCleaner
             TidyNow(true);
         }
 
-        // ── watching the chosen folders ──
         void StartWatcher()
         {
             foreach (var w in watchers) w.Dispose();
@@ -970,7 +961,6 @@ namespace DesktopCleaner
             if (errors.Count > 0) tray.ShowBalloonTip(5000, L.T("title"), L.F("failed", errors.Count), ToolTipIcon.Warning);
             if (Visible) Reload();
         }
-        // ── start-up ──
         static System.Threading.EventWaitHandle showSignal;
 
         [STAThread]
@@ -1032,7 +1022,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── "New on the desktop" popup ─────────────────────────────
     public class ToastForm : Form
     {
         readonly List<Item> items = new List<Item>();

@@ -12,7 +12,6 @@ using System.Windows.Forms;
 
 namespace DesktopCleaner
 {
-    // ───────────────────────────── History window ─────────────────────────────
     public class HistoryForm : Form
     {
         readonly ListView lv = new ListView();
@@ -78,7 +77,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Duplicates window ─────────────────────────────
     public class DuplicatesForm : Form
     {
         readonly ListView lv = new ListView();
@@ -197,7 +195,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Categories window ─────────────────────────────
     public class CategoriesForm : Form
     {
         readonly DataGridView grid = new DataGridView();
@@ -279,7 +276,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Automatic cleaning window ─────────────────────────────
     public class AutoForm : Form
     {
         static readonly int[] DayOrder = { 1, 2, 3, 4, 5, 6, 0 };   // Monday … Sunday
@@ -425,7 +421,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Report after a tidy-up ─────────────────────────────
     public class ReportForm : Form
     {
         readonly string historyFile;
@@ -493,7 +488,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Monthly statistics ─────────────────────────────
     public class StatsForm : Form
     {
         public StatsForm()
@@ -538,7 +532,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Rules by name ─────────────────────────────
     public class RulesForm : Form
     {
         readonly DataGridView grid = new DataGridView();
@@ -611,7 +604,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Shared: "Look in" folder picker + list ─────────────────────────────
     public abstract class FolderToolForm : Form
     {
         protected readonly ListView lv = new ListView();
@@ -744,7 +736,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Largest files ─────────────────────────────
     public class BigFilesForm : FolderToolForm
     {
         List<FileInfo> found = new List<FileInfo>();
@@ -787,7 +778,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Empty folders ─────────────────────────────
     public class EmptyFoldersForm : FolderToolForm
     {
         public EmptyFoldersForm(string start) : base(L.T("emptyTitle"), start, false)

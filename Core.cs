@@ -11,7 +11,6 @@ using Microsoft.Win32;
 
 namespace DesktopCleaner
 {
-    // ───────────────────────────── Storage ─────────────────────────────
     public static class Paths
     {
         public static string AppDir = Path.Combine(
@@ -281,7 +280,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Categories ─────────────────────────────
     public class Category
     {
         public string Key;          // built-in category key (translated name), or null
@@ -376,7 +374,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Rules by name ─────────────────────────────
     public class Rule
     {
         public List<string> Words = new List<string>();   // any of these in the name → match
@@ -466,7 +463,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Statistics ─────────────────────────────
     public class MonthStats
     {
         public string Month;     // yyyy-MM
@@ -522,7 +518,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Schedule ─────────────────────────────
     public static class Auto
     {
         public static DateTime? Next(DateTime now, string mode, int day, TimeSpan time)
@@ -563,7 +558,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Start with Windows ─────────────────────────────
     public static class Startup
     {
         public static string KeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -607,7 +601,6 @@ namespace DesktopCleaner
         }
     }
 
-    // ───────────────────────────── Tidying ─────────────────────────────
     public class Item
     {
         public string FullPath;
@@ -764,7 +757,6 @@ namespace DesktopCleaner
             return moves;
         }
 
-        // ── history (multi-level undo) ──
         static string WriteHistory(string root, List<Move> moves, string fileName = null)
         {
             Directory.CreateDirectory(Paths.HistoryDir);
@@ -875,7 +867,6 @@ namespace DesktopCleaner
             return ok;
         }
 
-        // ── recycle bin ──
         public static int Recycle(IEnumerable<string> paths, List<string> errors)
         {
             int ok = 0;
@@ -905,7 +896,6 @@ namespace DesktopCleaner
             return ok;
         }
 
-        // ── sizes ──
         public static long DirSize(string dir)
         {
             long total = 0;
@@ -934,7 +924,6 @@ namespace DesktopCleaner
             return (i == 0 ? v.ToString("0") : v.ToString("0.#")) + " " + u[i];
         }
 
-        // ── duplicates ──
         const int RecallOnDataAccess = 0x400000;   // OneDrive "online-only" file: reading it would download it
 
         static bool DupCandidate(string f)
@@ -973,7 +962,6 @@ namespace DesktopCleaner
             return files;
         }
 
-        // ── largest files ──
         public static List<FileInfo> LargestFiles(string root, int top, IProgress<int> progress)
         {
             var found = new List<FileInfo>();
@@ -1008,7 +996,6 @@ namespace DesktopCleaner
             return found.OrderByDescending(f => f.Length).Take(top).ToList();
         }
 
-        // ── empty folders ──
         // Folders with no files anywhere inside (only other empty folders, desktop.ini or thumbs.db).
         // Returns the outermost ones, so a chain of nested empty folders is one entry.
         public static List<string> EmptyFolders(string root) { return EmptyFolders(root, null); }
