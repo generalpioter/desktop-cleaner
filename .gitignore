@@ -1,0 +1,4 @@
+# The built app is published on the Releases page, not in the code
+*.exe
+*.pdb
+icon-preview.png
