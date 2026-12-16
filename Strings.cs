@@ -1,4 +1,3 @@
-// Desktop Cleaner / Sprzątacz Pulpitu — texts in 6 languages.
 
 using System;
 using System.Collections.Generic;
@@ -27,7 +26,6 @@ namespace DesktopCleaner
             Lang = i < 0 ? 0 : i;
         }
 
-        //                                          en, pl, de, fr, es, uk
         static readonly Dictionary<string, string[]> S = new Dictionary<string, string[]>
         {
             { "title", new[] { "Desktop Cleaner", "Sprzątacz Pulpitu", "Desktop-Aufräumer", "Nettoyeur de bureau", "Limpiador de escritorio", "Прибиральник робочого столу" } },

@@ -1,4 +1,3 @@
-// Desktop Cleaner — logic: settings, categories, tidying, history, statistics, schedule, startup.
 
 using System;
 using System.Collections.Generic;
@@ -22,7 +21,6 @@ namespace DesktopCleaner
         public static string LegacyLog { get { return Path.Combine(AppDir, "undo.log"); } }
         public static string RulesFile { get { return Path.Combine(AppDir, "rules.ini"); } }
 
-        // Known folders (the real locations, also when moved to OneDrive or another drive).
         public static readonly string Desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
         public static readonly string Documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         public static readonly string Profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -66,12 +64,11 @@ namespace DesktopCleaner
 
     public static class Settings
     {
-        // Each cleaned folder has its own main-folder name ("Uporządkowany pulpit", "Uporządkowane pobrane", …).
         static readonly Dictionary<string, string> tidyNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         public static string TidyName { get { return TidyNameFor(Folder); } set { tidyNames[Key(Folder)] = value; } }
         public static readonly HashSet<string> UsedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public static string Folder = Paths.Desktop;
-        public static readonly List<string> AutoFolders = new List<string> { Paths.Desktop };   // automatic cleaning + watching
+        public static readonly List<string> AutoFolders = new List<string> { Paths.Desktop };
 
         static string Key(string folder) { return (folder ?? "").TrimEnd('\\'); }
 
@@ -88,7 +85,7 @@ namespace DesktopCleaner
             return tidyNames.TryGetValue(Key(folder), out n) ? n : DefaultTidyName(folder);
         }
 
-        static string tidyName   // the Desktop's custom name: what older versions and exported files call "TidyName"
+        static string tidyName
         {
             get { string n; return tidyNames.TryGetValue(Key(Paths.Desktop), out n) ? n : null; }
             set { tidyNames[Key(Paths.Desktop)] = value; }
@@ -98,14 +95,13 @@ namespace DesktopCleaner
         public static bool Watch = false;
         public static int OlderThanDays = 0;
         public static string Language = "auto";
-        public static string ThemeMode = "auto";           // auto / light / dark
-        public static string AutoMode = "off";             // off / daily / weekly
+        public static string ThemeMode = "auto";
+        public static string AutoMode = "off";
         public static int AutoDay = (int)DayOfWeek.Monday;
         public static TimeSpan AutoTime = new TimeSpan(18, 0, 0);
         public static int AutoOlderThan = 3;
         public static DateTime LastAutoRun = DateTime.MinValue;
 
-        // Options that travel with Export/Import (not machine-specific ones like the folder path).
         static readonly string[] Portable = { "TidyName", "KeepShortcuts", "DateFolders", "OlderThanDays", "Watch",
                                               "AutoMode", "AutoDay", "AutoTime", "AutoOlderThan" };
         public const string ExportMarker = "[DesktopCleaner]";
@@ -121,7 +117,7 @@ namespace DesktopCleaner
             switch (k)
             {
                 case "TidyName": if (IsValidName(v)) tidyName = v; break;
-                case "FolderName":   // <folder path>|<main folder name>
+                case "FolderName":
                     var fp = v.Split('|');
                     if (fp.Length == 2 && IsValidName(fp[1])) tidyNames[Key(fp[0])] = fp[1].Trim();
                     break;
@@ -167,7 +163,6 @@ namespace DesktopCleaner
             foreach (var key in new[] { "tidyFolder", "tidyDownloads", "tidyGeneric" }) foreach (var n in L.All(key)) UsedNames.Add(n);
             try
             {
-                // Carry over the name saved by the very first version (settings.txt: name, then earlier names).
                 var oldFile = Path.Combine(Paths.AppDir, "settings.txt");
                 if (!File.Exists(Paths.SettingsFile) && File.Exists(oldFile))
                 {
@@ -250,7 +245,7 @@ namespace DesktopCleaner
             }
             if (cats.Count > 0) Categories.List = cats;
             if (rules.Count > 0) { Rules.List = rules; Rules.Save(); }
-            LastAutoRun = DateTime.Now;   // don't fire an imported schedule straight away
+            LastAutoRun = DateTime.Now;
             Save();
             Categories.Save();
             return true;
@@ -282,8 +277,8 @@ namespace DesktopCleaner
 
     public class Category
     {
-        public string Key;          // built-in category key (translated name), or null
-        public string CustomName;   // the user's own name, or null
+        public string Key;
+        public string CustomName;
         public List<string> Exts = new List<string>();
         public string Name { get { return CustomName ?? (Key != null ? L.T(Key) : "?"); } }
     }
@@ -323,7 +318,7 @@ namespace DesktopCleaner
 
         public static string NameFor(string path, bool isDir)
         {
-            var byRule = Rules.Match(Path.GetFileName(path));   // rules by name come first
+            var byRule = Rules.Match(Path.GetFileName(path));
             if (byRule != null) return byRule;
             if (isDir) return L.T("Folders");
             var ext = Path.GetExtension(path).ToLowerInvariant();
@@ -376,13 +371,13 @@ namespace DesktopCleaner
 
     public class Rule
     {
-        public List<string> Words = new List<string>();   // any of these in the name → match
-        public string Target;                            // e.g. "Dokumenty\Faktury"
+        public List<string> Words = new List<string>();
+        public string Target;
     }
 
     public static class Rules
     {
-        static List<Rule> list;   // null = built-in examples (in the current language)
+        static List<Rule> list;
 
         public static List<Rule> List
         {
@@ -406,7 +401,6 @@ namespace DesktopCleaner
             return (s ?? "").Split(';').Select(w => w.Trim()).Where(w => w.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         }
 
-        // "Dokumenty / Faktury\" → "Dokumenty\Faktury"; null when it is not a usable relative folder.
         public static string CleanTarget(string t)
         {
             var parts = (t ?? "").Split(new[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries).Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
@@ -465,7 +459,7 @@ namespace DesktopCleaner
 
     public class MonthStats
     {
-        public string Month;     // yyyy-MM
+        public string Month;
         public long TidiedCount, TidiedBytes, RecycledCount, RecycledBytes;
     }
 
@@ -550,7 +544,6 @@ namespace DesktopCleaner
             return null;
         }
 
-        // Due when a scheduled moment has passed since the last run (this also catches up after the PC was off).
         public static bool IsDue(DateTime now)
         {
             var last = LastScheduled(now, Settings.AutoMode, Settings.AutoDay, Settings.AutoTime);
@@ -585,7 +578,6 @@ namespace DesktopCleaner
             }
         }
 
-        // If the app file was moved, point the startup entry at its new place.
         public static void Refresh()
         {
             try
@@ -605,9 +597,9 @@ namespace DesktopCleaner
     {
         public string FullPath;
         public bool IsDir;
-        public string Category;   // folder name it goes to
+        public string Category;
         public DateTime Modified;
-        public long Size;         // -1 = not known yet (folders)
+        public long Size;
     }
 
     public class Move
@@ -644,7 +636,6 @@ namespace DesktopCleaner
             return string.Equals(Path.GetFullPath(p), SelfPath, StringComparison.OrdinalIgnoreCase);
         }
 
-        // One desktop entry → an Item, or null when it must be left alone.
         public static Item TryItem(string p, ICollection<string> skip, bool keepShortcuts)
         {
             var name = Path.GetFileName(p);
@@ -685,7 +676,6 @@ namespace DesktopCleaner
             return name.StartsWith("~$") || name.StartsWith(".~") || TempExts.Contains(Path.GetExtension(p).ToLowerInvariant());
         }
 
-        // A file that is still being written (download, copy) can't be opened exclusively yet.
         public static bool IsReady(string p)
         {
             try { using (File.Open(p, FileMode.Open, FileAccess.Read, FileShare.None)) return true; }
@@ -736,7 +726,7 @@ namespace DesktopCleaner
             {
                 try
                 {
-                    if (it.IsDir && it.Size < 0) it.Size = DirSize(it.FullPath);   // for the report and statistics
+                    if (it.IsDir && it.Size < 0) it.Size = DirSize(it.FullPath);
                     var dest = Path.Combine(root, DestFolder(it, dateFolders));
                     Directory.CreateDirectory(dest);
                     var to = Unique(Path.Combine(dest, Path.GetFileName(it.FullPath)));
@@ -838,7 +828,6 @@ namespace DesktopCleaner
                     MovePath(m.To, Unique(m.From), isDir);
                     ok++;
                     bytes += size;
-                    // remember the folders the tidy-up created, up to the main folder
                     var d = Path.GetDirectoryName(m.To);
                     while (!string.IsNullOrEmpty(h.Root) && d != null && d.StartsWith(h.Root, StringComparison.OrdinalIgnoreCase))
                     {
@@ -924,7 +913,7 @@ namespace DesktopCleaner
             return (i == 0 ? v.ToString("0") : v.ToString("0.#")) + " " + u[i];
         }
 
-        const int RecallOnDataAccess = 0x400000;   // OneDrive "online-only" file: reading it would download it
+        const int RecallOnDataAccess = 0x400000;
 
         static bool DupCandidate(string f)
         {
@@ -979,7 +968,6 @@ namespace DesktopCleaner
                         try
                         {
                             var a = f.Attributes;
-                            // online-only OneDrive files take no space on this PC; system files are left alone
                             if ((a & (FileAttributes.System | FileAttributes.Offline)) != 0 || ((int)a & RecallOnDataAccess) != 0) continue;
                             if (f.Length >= 1024 * 1024) found.Add(f);
                         }
@@ -996,8 +984,6 @@ namespace DesktopCleaner
             return found.OrderByDescending(f => f.Length).Take(top).ToList();
         }
 
-        // Folders with no files anywhere inside (only other empty folders, desktop.ini or thumbs.db).
-        // Returns the outermost ones, so a chain of nested empty folders is one entry.
         public static List<string> EmptyFolders(string root) { return EmptyFolders(root, null); }
 
         public static List<string> EmptyFolders(string root, IProgress<int> progress)
@@ -1015,8 +1001,6 @@ namespace DesktopCleaner
             Environment.SpecialFolder.Templates, Environment.SpecialFolder.UserProfile
         };
 
-        // Folders that programs manage themselves (.git, .gradle, node_modules, …): their insides are left alone,
-        // empty folders in them are normal and needed.
         static readonly HashSet<string> ToolFolders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             { "node_modules", "node_modules_old", "__pycache__", "venv", "Library", "Temp", "obj", "bin" };
 
@@ -1039,8 +1023,6 @@ namespace DesktopCleaner
             bool empty = true;
             try
             {
-                // Windows' own folders (Contacts, Links, Saved Games, …) carry desktop.ini or a read-only/system
-                // flag: those always count as "not empty", so they are never offered for removal.
                 if ((File.GetAttributes(dir) & (FileAttributes.ReadOnly | FileAttributes.System)) != 0 || IsKnownFolder(dir)) empty = false;
                 foreach (var f in Directory.EnumerateFiles(dir))
                 {
@@ -1054,7 +1036,7 @@ namespace DesktopCleaner
                     if (Visit(s, root, result, progress, ref seen)) emptyChildren.Add(s); else empty = false;
                 }
             }
-            catch { return false; }   // can't look inside: treat as not empty, never touch it
+            catch { return false; }
             bool isRoot = Paths.Same(dir, root);
             if (!empty || isRoot) result.AddRange(emptyChildren);
             return empty && !isRoot;

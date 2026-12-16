@@ -1,4 +1,3 @@
-// Desktop Cleaner — main window, theme (light/dark), tray, desktop watching, new-file popup.
 
 using System;
 using System.Collections.Generic;
@@ -89,8 +88,6 @@ namespace DesktopCleaner
             var lv = c as ListView;
             if (lv != null && Dark && !lv.OwnerDraw)
             {
-                // Windows draws list headers dark-on-dark in dark mode, so the headers are drawn here;
-                // rows keep the normal drawing.
                 lv.OwnerDraw = true;
                 lv.DrawColumnHeader += DrawHeader;
                 lv.DrawItem += (s, e) => e.DrawDefault = true;
@@ -120,7 +117,7 @@ namespace DesktopCleaner
             try
             {
                 Native.SetWindowTheme(lv.Handle, "DarkMode_Explorer", null);
-                var header = Native.SendMessage(lv.Handle, 0x101F /* LVM_GETHEADER */, IntPtr.Zero, IntPtr.Zero);
+                var header = Native.SendMessage(lv.Handle, 0x101F, IntPtr.Zero, IntPtr.Zero);
                 if (header != IntPtr.Zero) Native.SetWindowTheme(header, "DarkMode_ItemsView", null);
             }
             catch { }
@@ -132,7 +129,7 @@ namespace DesktopCleaner
             if (!Dark) return;
             EventHandler title = (s, e) =>
             {
-                try { int on = 1; Native.DwmSetWindowAttribute(f.Handle, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, ref on, 4); } catch { }
+                try { int on = 1; Native.DwmSetWindowAttribute(f.Handle, 20, ref on, 4); } catch { }
             };
             if (f.IsHandleCreated) title(f, EventArgs.Empty); else f.HandleCreated += title;
         }
@@ -148,7 +145,6 @@ namespace DesktopCleaner
 
     static class UI
     {
-        // "C:\Users\Anna\AppData\…\Projects\Pulpit": keeps the start and the end of a long path.
         public static string ShortPath(string p, int max)
         {
             if (p == null || p.Length <= max) return p;
@@ -300,7 +296,6 @@ namespace DesktopCleaner
             StartPosition = FormStartPosition.CenterScreen;
             Icon = UI.AppIcon(false);
 
-            // Row 1: folder + "More" menu
             var top = UI.Row(DockStyle.Top);
             top.Padding = new Padding(12, 10, 12, 2);
             top.Controls.Add(UI.Lbl(L.T("folder")));
@@ -338,7 +333,6 @@ namespace DesktopCleaner
             moreBtn.Margin = new Padding(20, 0, 8, 6);
             top.Controls.Add(moreBtn);
 
-            // Row 2: main folder name, month folders, categories, watching
             var nameRow = UI.Row(DockStyle.Top);
             nameRow.Controls.Add(UI.Lbl(L.T("folderName")));
             nameBox.Text = Settings.TidyName;
@@ -362,7 +356,6 @@ namespace DesktopCleaner
             watchBox.CheckedChanged += (s, e) => { if (loading) return; Settings.Watch = watchBox.Checked; Settings.Save(); StartWatcher(); };
             nameRow.Controls.Add(watchBox);
 
-            // Row 3: filters, language, theme
             var opts = UI.Row(DockStyle.Top);
             keepShortcuts.Text = L.T("keepShortcuts");
             keepShortcuts.Checked = Settings.KeepShortcuts;
@@ -401,8 +394,6 @@ namespace DesktopCleaner
             themeBox.SelectedIndex = Settings.ThemeMode == "light" ? 1 : Settings.ThemeMode == "dark" ? 2 : 0;
             opts.Controls.Add(themeBox);
 
-            // Language and theme are applied a moment after the choice is final (list closed), never from
-            // inside the list's own click handling: closing the window there crashed the app.
             comboTimer.Tick += (s, e) => { comboTimer.Stop(); ApplyCombos(); };
             foreach (var cb in new[] { langBox, themeBox })
             {
@@ -411,7 +402,6 @@ namespace DesktopCleaner
                 box.DropDownClosed += (s, e) => { if (!loading && !RestartRequested) { comboTimer.Stop(); comboTimer.Start(); } };
             }
 
-            // List
             list.Dock = DockStyle.Fill;
             list.View = View.Details;
             list.CheckBoxes = true;
@@ -433,7 +423,6 @@ namespace DesktopCleaner
             var listWrap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 4, 12, 4) };
             listWrap.Controls.Add(list);
 
-            // Old-installer hint
             banner.Dock = DockStyle.Bottom;
             banner.Height = 34;
             banner.Padding = new Padding(14, 8, 12, 4);
@@ -443,7 +432,6 @@ namespace DesktopCleaner
             banner.Visible = false;
             banner.LinkClicked += (s, e) => SelectOldInstallers();
 
-            // Actions
             var actions = UI.Row(DockStyle.Bottom);
             actions.Padding = new Padding(12, 8, 12, 2);
             actions.Controls.Add(UI.Btn(L.T("selAll"), (s, e) => CheckAll(true), false));
@@ -468,7 +456,6 @@ namespace DesktopCleaner
             Theme.PrepareForm(this);
             status.ForeColor = Theme.Muted;
 
-            // Tray icon
             var menu = new ContextMenuStrip();
             menu.Items.Add(L.T("trayOpen"), null, (s, e) => ShowFromTray());
             menu.Items.Add(L.T("trayTidy"), null, (s, e) => TidyNow(false));
@@ -496,7 +483,6 @@ namespace DesktopCleaner
             FormClosing += (s, e) =>
             {
                 if (RestartRequested || exiting || e.CloseReason != CloseReason.UserClosing || !BackgroundActive()) return;
-                // Keep working next to the clock while automatic cleaning or watching is on.
                 e.Cancel = true;
                 Hide();
                 if (!closeHintShown) { tray.ShowBalloonTip(6000, L.T("title"), L.T("closeToTray"), ToolTipIcon.Info); closeHintShown = true; }
@@ -511,7 +497,6 @@ namespace DesktopCleaner
             Load += (s, e) => Init();
         }
 
-        // Started with --tray (with Windows): stay hidden next to the clock but keep working.
         protected override void SetVisibleCore(bool value)
         {
             if (startHidden)
@@ -533,7 +518,7 @@ namespace DesktopCleaner
             Reload();
             StartWatcher();
             autoTimer.Start();
-            BeginInvoke(new Action(CheckAuto));   // catch up a missed scheduled cleaning
+            BeginInvoke(new Action(CheckAuto));
         }
 
         static bool BackgroundActive()
@@ -557,7 +542,7 @@ namespace DesktopCleaner
 
         void Restart()
         {
-            RestartRequested = true;   // Main() reopens the window with the new language / theme / settings
+            RestartRequested = true;
             Close();
         }
 
@@ -582,7 +567,6 @@ namespace DesktopCleaner
             UpdateBanner();
             UpdateStatus();
 
-            // Folder sizes are worked out in the background so the window stays responsive.
             var dirs = items.Where(i => i.IsDir).Select(i => i.FullPath).ToList();
             if (dirs.Count == 0) return;
             Task.Run(() => dirs.ToDictionary(d => d, d => Cleaner.DirSize(d), StringComparer.OrdinalIgnoreCase))
@@ -689,7 +673,6 @@ namespace DesktopCleaner
             }
         }
 
-        // Each folder keeps its own main-folder name ("Uporządkowany pulpit", "Uporządkowane pobrane", …).
         void SwitchFolder(string path)
         {
             if (!Directory.Exists(path)) return;
@@ -699,7 +682,6 @@ namespace DesktopCleaner
             Reload();
         }
 
-        // Dialogs pause desktop watching, so files put back by Undo don't pop up as "new".
         DialogResult ShowDialogPaused(Form f)
         {
             dialogOpen = true;
@@ -765,7 +747,7 @@ namespace DesktopCleaner
         void OpenAuto()
         {
             using (var f = new AutoForm()) ShowDialogPaused(f);
-            StartWatcher();   // the watched folders may have changed
+            StartWatcher();
         }
 
         void OpenRules()
@@ -820,7 +802,7 @@ namespace DesktopCleaner
                 {
                     Settings.Import(d.FileName);
                     MessageBox.Show(this, L.T("imported"), L.T("title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    Restart();   // rebuild the window with the imported options
+                    Restart();
                 }
                 catch (Exception ex) { MessageBox.Show(this, ex.Message, L.T("title"), MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             }
@@ -849,7 +831,6 @@ namespace DesktopCleaner
             Reload();
         }
 
-        // Tray "Tidy now" and the schedule clean every folder chosen in the automatic-cleaning window.
         void TidyNow(bool automatic)
         {
             int days = automatic ? Settings.AutoOlderThan : Settings.OlderThanDays;
@@ -917,7 +898,7 @@ namespace DesktopCleaner
             if (dialogOpen || DateTime.Now < watchPausedUntil) return;
             pending[path] = 0;
             watchTimer.Stop();
-            watchTimer.Start();   // wait until things settle (downloads, copies, renames)
+            watchTimer.Start();
         }
 
         void ProcessPending()
@@ -932,7 +913,7 @@ namespace DesktopCleaner
                 if (it == null || it.IsDir || it.Size == 0 || Cleaner.IsTempFile(p)) { pending.Remove(p); continue; }
                 if (!Cleaner.IsReady(p))
                 {
-                    if (++pending[p] > 40) pending.Remove(p);   // give up after ~2 minutes
+                    if (++pending[p] > 40) pending.Remove(p);
                     continue;
                 }
                 pending.Remove(p);
@@ -966,7 +947,6 @@ namespace DesktopCleaner
         [STAThread]
         static void Main(string[] args)
         {
-            // Only one copy runs: opening the app again just shows the window that is already running.
             bool firstInstance;
             var mutex = new System.Threading.Mutex(true, @"Local\DesktopCleaner.Instance", out firstInstance);
             if (!firstInstance)
@@ -987,7 +967,6 @@ namespace DesktopCleaner
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            // Safety net: an unexpected error shows a message and is logged instead of closing the app.
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += (s, e) => ReportError(e.Exception);
             AppDomain.CurrentDomain.UnhandledException += (s, e) => ReportError(e.ExceptionObject as Exception);
@@ -1072,7 +1051,7 @@ namespace DesktopCleaner
             get
             {
                 var cp = base.CreateParams;
-                cp.ExStyle |= 0x08000000 /* WS_EX_NOACTIVATE */ | 0x00000080 /* WS_EX_TOOLWINDOW */;
+                cp.ExStyle |= 0x08000000 | 0x00000080;
                 return cp;
             }
         }

@@ -1,4 +1,3 @@
-// Desktop Cleaner — dialogs: history, duplicates, categories, automatic cleaning, report, monthly statistics.
 
 using System;
 using System.Collections.Generic;
@@ -164,7 +163,7 @@ namespace DesktopCleaner
                     lvi.SubItems.Add(fi.LastWriteTime.ToString("g"));
                     lvi.SubItems.Add(Cleaner.NiceSize(fi.Length));
                     lvi.Tag = fi;
-                    lvi.Checked = i > 0;   // keep the oldest copy
+                    lvi.Checked = i > 0;
                     lv.Items.Add(lvi);
                 }
             }
@@ -278,7 +277,7 @@ namespace DesktopCleaner
 
     public class AutoForm : Form
     {
-        static readonly int[] DayOrder = { 1, 2, 3, 4, 5, 6, 0 };   // Monday … Sunday
+        static readonly int[] DayOrder = { 1, 2, 3, 4, 5, 6, 0 };
         readonly CheckBox startup = new CheckBox();
         readonly List<CheckBox> folderBoxes = new List<CheckBox>();
         readonly RadioButton off = new RadioButton(), daily = new RadioButton(), weekly = new RadioButton();
@@ -317,7 +316,6 @@ namespace DesktopCleaner
             }
             folderBoxes[folderBoxes.Count - 1].Margin = new Padding(16, 2, 0, 16);
 
-            // The radio buttons sit in different rows, so they are kept exclusive by hand.
             foreach (var r in new[] { off, daily, weekly })
             {
                 var rb = r;
@@ -412,7 +410,7 @@ namespace DesktopCleaner
             var chosen = folderBoxes.Where(b => b.Checked).Select(b => (string)b.Tag).ToList();
             Settings.AutoFolders.Clear();
             Settings.AutoFolders.AddRange(chosen.Count > 0 ? chosen : new List<string> { Paths.Desktop });
-            if (changed) Settings.LastAutoRun = DateTime.Now;   // count from now, don't fire a past slot at once
+            if (changed) Settings.LastAutoRun = DateTime.Now;
             Settings.Save();
             try { if (startup.Checked != Startup.IsEnabled()) Startup.Set(startup.Checked); }
             catch (Exception ex) { MessageBox.Show(this, ex.Message, L.T("title"), MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
@@ -587,7 +585,7 @@ namespace DesktopCleaner
                 if (r.IsNewRow) continue;
                 var words = Rules.ParseWords(Convert.ToString(r.Cells[0].Value));
                 var rawTarget = Convert.ToString(r.Cells[1].Value);
-                if (words.Count == 0 && string.IsNullOrWhiteSpace(rawTarget)) continue;   // empty row
+                if (words.Count == 0 && string.IsNullOrWhiteSpace(rawTarget)) continue;
                 var target = Rules.CleanTarget(rawTarget);
                 if (target == null || words.Count == 0)
                 {
@@ -641,7 +639,7 @@ namespace DesktopCleaner
                         {
                             places.Add(d.SelectedPath);
                             where.Items.Insert(places.Count - 1, Paths.FriendlyName(d.SelectedPath) + "   (" + UI.ShortPath(d.SelectedPath, 48) + ")");
-                            where.SelectedIndex = places.Count - 1;   // fires this handler again, which searches
+                            where.SelectedIndex = places.Count - 1;
                         }
                         else where.SelectedIndex = Math.Max(0, places.FindIndex(p => Paths.Same(p, Root)));
                     }
@@ -692,7 +690,6 @@ namespace DesktopCleaner
         protected abstract Task Search(string root);
         protected abstract void UpdateSummary();
 
-        // Shows a path relative to the folder being searched.
         protected string Relative(string path)
         {
             var name = Paths.FriendlyName(Root);
@@ -765,7 +762,7 @@ namespace DesktopCleaner
                 lvi.SubItems.Add(fi.LastWriteTime.ToString("g"));
                 lvi.SubItems.Add(Cleaner.NiceSize(fi.Length));
                 lvi.Tag = fi;
-                lv.Items.Add(lvi);   // nothing is ticked: big is not the same as unwanted
+                lv.Items.Add(lvi);
             }
             lv.EndUpdate();
         }

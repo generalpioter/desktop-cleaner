@@ -1,4 +1,3 @@
-﻿# Draws the Desktop Cleaner icon and writes app.ico (16, 24, 32, 48 as bitmaps + 256 as PNG).
 param([string]$Out = "app.ico")
 Add-Type -AssemblyName System.Drawing
 
@@ -8,7 +7,6 @@ function Draw-Icon([int]$s) {
     $g.SmoothingMode = 'AntiAlias'
     $g.Clear([System.Drawing.Color]::Transparent)
 
-    # rounded blue tile
     $r = [Math]::Max(2, $s * 0.22)
     $path = New-Object System.Drawing.Drawing2D.GraphicsPath
     $w = $s - 1
@@ -17,17 +15,14 @@ function Draw-Icon([int]$s) {
     $grad = New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.Point 0, 0), (New-Object System.Drawing.Point 0, $s), ([System.Drawing.Color]::FromArgb(59, 130, 246)), ([System.Drawing.Color]::FromArgb(29, 78, 216))
     $g.FillPath($grad, $path)
 
-    # monitor
     $white = [System.Drawing.Brushes]::White
     $g.FillRectangle($white, [float]($s * 0.16), [float]($s * 0.20), [float]($s * 0.68), [float]($s * 0.46))
     $screen = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(219, 234, 254))
     $b = [Math]::Max(1, $s * 0.05)
     $g.FillRectangle($screen, [float]($s * 0.16 + $b), [float]($s * 0.20 + $b), [float]($s * 0.68 - 2 * $b), [float]($s * 0.46 - 2 * $b))
-    # stand
     $g.FillRectangle($white, [float]($s * 0.44), [float]($s * 0.66), [float]($s * 0.12), [float]($s * 0.10))
     $g.FillRectangle($white, [float]($s * 0.30), [float]($s * 0.76), [float]($s * 0.40), [float]([Math]::Max(1, $s * 0.06)))
 
-    # green check mark on the screen
     $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(22, 163, 74)), ([float]([Math]::Max(1.5, $s * 0.085)))
     $pen.StartCap = 'Round'; $pen.EndCap = 'Round'; $pen.LineJoin = 'Round'
     $pts = [System.Drawing.PointF[]]@(
